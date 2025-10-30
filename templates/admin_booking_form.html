@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New' if mode=='create' else 'Edit' }} Booking · Admin{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold mb-3">{{ 'New' if mode=='create' else 'Edit' }} Booking</h1>
+
+<form method="post" action="{{ url_for('admin_bookings_create') if mode=='create' else url_for('admin_bookings_update', bid=booking.id) }}?key={{ key }}">
+  <input type="hidden" name="key" value="{{ key }}">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Client Name</label>
+      <input class="form-control" name="name" value="{{ booking.name if booking else '' }}" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Phone</label>
+      <input class="form-control" name="phone" value="{{ booking.phone if booking else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Email</label>
+      <input class="form-control" type="email" name="email" value="{{ booking.email if booking else '' }}">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Date</label>
+      <input class="form-control" type="date" name="date" value="{{ booking.date if booking else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Time</label>
+      <input class="form-control" type="time" name="time" value="{{ booking.time if booking else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Staff ID</label>
+      <input class="form-control" name="staff_id" value="{{ booking.staff_id if booking else '' }}" placeholder="any">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Staff Name</label>
+      <input class="form-control" name="staff_name" value="{{ booking.staff_name if booking else 'Any Available Staff' }}">
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Services</label>
+      <div class="row g-2">
+        {% for s in flat_services %}
+        <div class="col-md-4">
+          <label class="form-check small border rounded p-2 w-100">
+            <input class="form-check-input me-2" type="checkbox" name="svc" value="{{ s.id }}"
+                   {% if s.checked %}checked{% endif %}>
+            {{ s.name }} — &pound;{{ '%.2f'|format(s.price) }} ({{ s.duration }}m)
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Notes</label>
+      <textarea class="form-control" name="notes" rows="3">{{ booking.notes if booking else '' }}</textarea>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-brand btn-pill" type="submit">{{ 'Create' if mode=='create' else 'Save Changes' }}</button>
+      <a class="btn btn-light btn-pill" href="{{ url_for('admin_bookings_list') }}?key={{ key }}">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}
+

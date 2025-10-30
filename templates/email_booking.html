@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ booking.business_name | default("Beauty Booker") }} · Booking Confirmed</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Client-safe inline-ish styles */
+    body { margin:0; padding:0; background:#f7f7f9; -webkit-text-size-adjust:none; }
+    .wrapper { width:100%; background:#f7f7f9; padding:24px 0; }
+    .container { max-width:640px; margin:0 auto; background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.06); }
+    .brand { background:#f8e1e7; padding:20px 24px; text-align:center; }
+    .brand h1 { margin:0; font-family:Arial,Helvetica,sans-serif; font-size:22px; letter-spacing:0.5px; color:#222; }
+    .brand small { display:block; color:#8f7396; margin-top:6px; font-size:12px; }
+    .content { padding:24px; font-family:Arial,Helvetica,sans-serif; color:#333; }
+    h2 { margin:0 0 12px 0; font-size:20px; }
+    p { margin:0 0 12px 0; line-height:1.5; }
+    .summary { border:1px solid #eee; border-radius:10px; padding:16px; background:#fff; }
+    .summary-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f1f1f1; }
+    .summary-row:last-child { border-bottom:none; }
+    .label { color:#666; font-size:13px; }
+    .value { color:#222; font-weight:600; font-size:14px; text-align:right; }
+    .services { margin:8px 0 0 0; padding-left:18px; }
+    .services li { margin:4px 0; }
+    .cta { text-align:center; margin-top:20px; }
+    .btn {
+      display:inline-block; text-decoration:none; background:#d4af37; color:#111;
+      padding:12px 18px; border-radius:8px; font-weight:700; font-size:14px;
+    }
+    .btn-secondary { background:#111; color:#fff; margin-left:8px; }
+    .ref { margin-top:16px; padding:10px 12px; background:#faf4d6; border:1px dashed #d4af37; border-radius:8px; font-size:13px; }
+    .footer { color:#888; font-size:12px; text-align:center; padding:16px 24px 8px; }
+    .hr { height:1px; background:#eee; border:none; margin:24px 0; }
+    .muted { color:#666; font-size:13px; }
+    .preheader { display:none; visibility:hidden; opacity:0; color:transparent; height:0; width:0; overflow:hidden; }
+    @media (max-width:480px){
+      .summary-row { display:block; }
+      .value { text-align:left; margin-top:4px; }
+      .btn-secondary { display:block; margin:10px 0 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Improves inbox preview text -->
+  <div class="preheader">
+    Your booking is confirmed for {{ booking.date }} at {{ booking.time }}.
+  </div>
+
+  <div class="wrapper">
+    <div class="container">
+      <!-- Brand/Header -->
+      <div class="brand">
+        <h1>{{ booking.business_name | default("Beauty Booker") }}</h1>
+        <small>Appointment Confirmation</small>
+      </div>
+
+      <!-- Body -->
+      <div class="content">
+        <h2>Booking confirmed ✅</h2>
+        <p>Hi {{ booking.name }},</p>
+        <p>Thanks for booking with us! Your appointment details are below.</p>
+
+        <!-- Summary card -->
+        <div class="summary" role="presentation">
+          <div class="summary-row">
+            <div class="label">Date</div>
+            <div class="value">{{ booking.date }}</div>
+          </div>
+          <div class="summary-row">
+            <div class="label">Time</div>
+            <div class="value">{{ booking.time }}</div>
+          </div>
+          <div class="summary-row">
+            <div class="label">Staff</div>
+            <div class="value">{{ booking.staff_name or "Any Available Staff" }}</div>
+          </div>
+          <div class="summary-row">
+            <div class="label">Services</div>
+            <div class="value" style="width:100%; text-align:left;">
+              <ul class="services">
+                {% for s in booking.services %}
+                  <li>{{ s.name }} (&pound;{{ '%.2f'|format(s.price) }}, {{ s.duration }}m)</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          <div class="summary-row">
+            <div class="label">Total</div>
+            <div class="value">&pound;{{ '%.2f'|format(booking.total_price) }} · {{ booking.total_minutes }} mins</div>
+          </div>
+        </div>
+
+        {% if booking.payment_summary %}
+        <h3 style="margin:24px 0 12px 0;font-size:16px;">Payment receipt</h3>
+        <div class="summary" role="presentation">
+          <div class="summary-row">
+            <div class="label">Amount paid</div>
+            <div class="value">&pound;{{ '%.2f'|format(booking.payment_summary.amount or booking.total_price) }}</div>
+          </div>
+          {% if booking.payment_summary.card_brand %}
+          <div class="summary-row">
+            <div class="label">Method</div>
+            <div class="value">{{ booking.payment_summary.card_brand|capitalize }} &bull;&bull;&bull;&bull; {{ booking.payment_summary.card_last4 }}</div>
+          </div>
+          {% endif %}
+          {% if booking.payment_summary.intent_id %}
+          <div class="summary-row">
+            <div class="label">Stripe reference</div>
+            <div class="value">{{ booking.payment_summary.intent_id }}</div>
+          </div>
+          {% endif %}
+          {% if booking.payment_summary.receipt_url %}
+          <div class="summary-row">
+            <div class="label">Receipt</div>
+            <div class="value"><a href="{{ booking.payment_summary.receipt_url }}" target="_blank" rel="noopener">Download Stripe receipt</a></div>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Reference -->
+        <div class="ref">
+          <strong>Reference:</strong> {{ booking.booking_ref }}
+        </div>
+
+        <!-- CTAs (use absolute URLs you prebuilt in app.py) -->
+        <div class="cta">
+          {% if booking.view_link %}
+            <a class="btn btn-secondary" href="{{ booking.view_link }}" target="_blank" rel="noopener">View booking</a>
+          {% endif %}
+          {% if booking.cancel_link %}
+            <a class="btn" href="{{ booking.cancel_link }}" target="_blank" rel="noopener">Cancel / Manage Booking</a>
+          {% endif %}
+        </div>
+
+        <hr class="hr">
+
+        <!-- Plain-text fallback links (helpful when buttons get stripped) -->
+        <p class="muted">
+          Manage: {% if booking.cancel_link %}<a href="{{ booking.cancel_link }}">{{ booking.cancel_link }}</a>{% else %}-{% endif %}<br>
+          View: {% if booking.view_link %}<a href="{{ booking.view_link }}">{{ booking.view_link }}</a>{% else %}-{% endif %}
+        </p>
+
+        <p class="muted">
+          If you didn’t make this booking, please ignore this email. For changes within your notice period,
+          reply to this email and our team will help.
+        </p>
+
+        <div class="footer">
+          — {{ booking.business_name | default("Beauty Booker") }} 💅<br>
+          <span style="color:#b5b5b5;">Thank you for choosing us!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+

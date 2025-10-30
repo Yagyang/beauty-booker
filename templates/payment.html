@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Secure Payment &ndash; {{ booking.booking_ref }}{% endblock %}
+
+{% block head %}
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    #payment-element {
+      padding: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 12px;
+      background: #fff;
+    }
+    #payment-message {
+      min-height: 24px;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-7 col-lg-8 col-md-9">
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-2">Confirm your booking</h1>
+            <p class="text-muted mb-0">
+              You're almost done. Enter your payment details below to secure {{ booking.date }} at {{ booking.time }}.
+            </p>
+          </div>
+          <span class="badge text-bg-success-subtle text-success px-3 py-2 d-flex align-items-center gap-2">
+            <i class="bi bi-shield-lock"></i> Secure Checkout
+          </span>
+        </div>
+
+        <div class="border rounded-4 p-3 p-md-4 mb-4 bg-light-subtle">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold">Amount due</span>
+            <span class="fw-bold fs-5">&pound;{{ '%.2f'|format(booking.total_price) }}</span>
+          </div>
+          <div class="small text-muted d-flex flex-wrap gap-3">
+            <span>Reference: <strong>{{ booking.booking_ref }}</strong></span>
+            <span>Total time: <strong>{{ booking.total_minutes }} mins</strong></span>
+          </div>
+        </div>
+
+        <div class="mb-4 services-summary">
+          <div class="fw-semibold mb-2">Services included</div>
+          <ul class="list-unstyled mb-0">
+            {% for svc in booking.services %}
+              <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-light-subtle">
+                <span>{{ svc.name }} &middot; {{ svc.duration }} mins</span>
+                <span class="fw-semibold">&pound;{{ '%.2f'|format(svc.price) }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <form id="payment-form" class="vstack gap-3">
+          <div id="payment-element"></div>
+          <div class="d-grid">
+            <button
+              type="submit"
+              class="btn btn-brand btn-pill py-2"
+              id="payBtn"
+              data-default-label="Pay &pound;{{ '%.2f'|format(booking.total_price) }}"
+            >
+              Pay &pound;{{ '%.2f'|format(booking.total_price) }}
+            </button>
+          </div>
+          <div id="payment-message" class="small text-muted"></div>
+        </form>
+
+        <div class="mt-4 p-3 bg-body-tertiary rounded-3 small text-muted d-flex flex-wrap gap-3 align-items-center">
+          <i class="bi bi-shield-check text-success"></i>
+          <div>
+            Payments are processed by Stripe using 256-bit encryption. Your card details never touch our servers.
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-star-fill text-warning"></i> 4.9/5 rating from 500+ salon guests
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center small text-muted">
+      Having trouble? Contact us at info@mockbeautybooker.com or call the salon for assistance.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {% set pay_config = {
+    "publishableKey": publishable_key,
+    "clientSecret": client_secret,
+    "bookingId": booking.id,
+    "bookingRef": booking.booking_ref,
+    "amountMinor": amount_minor,
+    "currency": currency,
+    "intentId": intent_id,
+    "intentStatus": intent_status,
+    "paymentStatus": payment_status,
+    "verifyToken": verify_token,
+    "homeUrl": url_for('home')
+  } %}
+  <script type="application/json" id="pay-config">{{ pay_config | tojson }}</script>
+  <script src="{{ url_for('static', filename='pay.js') }}?v=3"></script>
+{% endblock %}
+

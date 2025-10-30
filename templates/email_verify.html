@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Confirm your booking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      /* keep styles simple for email clients */
+      body{margin:0;background:#f6f7f9;}
+      .wrap{padding:24px 12px;}
+      .card{max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;
+            box-shadow:0 4px 12px rgba(0,0,0,.06);}
+      .brand{background:#f8e1e7;padding:20px 24px;text-align:center}
+      .brand h1{margin:0;font:700 20px/1.4 Arial,Helvetica,sans-serif;color:#222}
+      .brand small{color:#8f7396;display:block;margin-top:6px;font:12px/1 Arial,Helvetica,sans-serif}
+      .content{padding:24px;font:14px/1.6 Arial,Helvetica,sans-serif;color:#222}
+      .summary{border:1px solid #eee;border-radius:10px;padding:12px;margin:12px 0;background:#fff}
+      .row{display:flex;justify-content:space-between;border-bottom:1px solid #f2f2f2;padding:8px 0}
+      .row:last-child{border-bottom:none}
+      .label{color:#666}
+      .val{font-weight:600}
+      .cta{margin-top:18px;text-align:center}
+      .btn{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700}
+      .note{margin-top:16px;color:#6b7280;font-size:12px}
+      .footer{padding:14px 24px;background:#fafafa;color:#9aa0a6;font:12px/1.4 Arial,Helvetica,sans-serif;text-align:center}
+      @media(max-width:480px){.row{display:block}.val{text-align:left;margin-top:4px}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="brand">
+          <h1>{{ business_name or "Beauty Booker" }}</h1>
+          <small>Confirm your booking</small>
+        </div>
+        <div class="content">
+          <p>Hi {{ booking.name }},</p>
+          <p>Please confirm your booking to secure your slot.</p>
+          <p>Once confirmed you will be taken to our secure Stripe payment page to finish the booking.</p>
+
+          <div class="summary">
+            <div class="row"><div class="label">Date</div><div class="val">{{ booking.date }}</div></div>
+            <div class="row"><div class="label">Time</div><div class="val">{{ booking.time }}</div></div>
+            <div class="row"><div class="label">Staff</div><div class="val">{{ booking.staff_name or "Any Available Staff" }}</div></div>
+          </div>
+
+          <div class="cta">
+            <a class="btn" href="{{ verify_link }}" target="_blank" rel="noopener">Confirm &amp; pay</a>
+          </div>
+
+          <p class="note">
+            If the button doesn’t work, copy and paste this link into your browser:<br>
+            <span style="word-break:break-all">{{ verify_link }}</span>
+          </p>
+
+          <p class="note">If you didn’t request this, you can ignore this email.</p>
+        </div>
+        <div class="footer">© {{ now_year }} {{ business_name or "Beauty Booker" }}</div>
+      </div>
+    </div>
+  </body>
+</html>
+

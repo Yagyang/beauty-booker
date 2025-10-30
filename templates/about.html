@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% block title %}About · Mock Hair & Beauty{% endblock %}
+{% block content %}
+<h1 class="fw-bold mb-3"></h1>
+<p class="lead text-muted">
+ 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About  · Mock Hair & Beauty</title>
+
+  <!-- Bootstrap (for responsive grid & components) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Page-specific styles (kept self-contained) -->
+  <style>
+    :root{
+      --brand: #ff4fa0;
+      --brand-2: #a34bff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --radius: 18px;
+      --footer-bg: #0d1320;
+    }
+
+    body{ color:var(--ink); }
+
+    .btn-pill{ border-radius:999px; }
+
+    /* Hero/intro banner */
+    .about-hero{
+      background: linear-gradient(120deg, var(--brand), var(--brand-2));
+      color:#fff;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+    .about-hero .lead{ opacity:.95; }
+
+    /* Main section card */
+    .about-card{
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 40px rgba(0,0,0,.06);
+    }
+    .about-card h2{ font-weight: 800; }
+    .why-list{
+      margin:0; padding-left: 1.1rem;
+    }
+    .why-list li{
+      margin:.4rem 0;
+      line-height: 1.6;
+    }
+
+    /* CTA */
+    .cta-wrap{
+      background: #fff6fb;
+      border: 1px solid rgba(255,79,160,.15);
+      border-radius: var(--radius);
+    }
+    .btn-brand{
+      background:var(--brand);
+      border-color:var(--brand);
+      color:#fff;
+    }
+    .btn-brand:hover{
+      background:#e64692; border-color:#e64692; color:#fff;
+    }
+
+    /* Hours */
+    .hours-card{
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,.05);
+    }
+    .hours-card .list-group-item{
+      border-color: rgba(0,0,0,.06);
+      padding:.85rem 1rem;
+    }
+    .hours-day{ font-weight:600; }
+    .hours-time{ color: var(--muted); }
+
+    /* Footer */
+    footer.site-footer{
+      background: var(--footer-bg);
+      color:#fff;
+      margin-top: 3rem;
+    }
+    footer .link-light:hover{ text-decoration: underline; }
+    .footer-divider{
+      height:1px; background: rgba(255,255,255,.12);
+      border:0; margin: 1.2rem 0;
+    }
+    .text-brand{ color: var(--brand); }
+
+    /* ===== FAQ section ===== */
+.faq-card{
+  border: 1px solid rgba(0,0,0,.06);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 28px rgba(0,0,0,.06);
+}
+
+.accordion-button{
+  font-weight: 600;
+  padding: 1rem 1.1rem;
+  border-radius: calc(var(--radius) - 4px) !important;
+}
+.accordion-button:focus{
+  box-shadow: 0 0 0 .2rem rgba(255,79,160,.25);
+  border-color: rgba(255,79,160,.35);
+}
+.accordion-button:not(.collapsed){
+  color: #0f172a;
+  background: #fff6fb;                  /* subtle pink bg when open */
+  border-color: rgba(255,79,160,.25);
+}
+.accordion-body{ color:#475569; }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Top banner -->
+  <header class="about-hero py-5">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <h1 class="h3 mb-1">About Mock Hair &amp; Beauty</h1>
+          <div class="text-white-50">Professional care, personalised for you — where beauty and well-being meet.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="py-5">
+    <div class="container">
+
+      <!-- 1) Main Description + Why Choose Us -->
+      <section class="about-card p-4 p-md-5 mb-4">
+        <h2 class="h4 fw-bold mb-3">Our Story &amp; Philosophy</h2>
+        <p class="mb-3">
+          At Mock Hair and Beauty, we believe beauty is more than appearance—it's confidence, self-expression, and care. Our mission is to provide every client with a personalised experience that blends professional expertise with a touch of relaxation. With a team of highly trained stylists and beauty specialists, we offer a wide range of services including haircare, skincare, nails, and makeup. Using only trusted products and the latest techniques, we ensure each treatment is tailored to your individual needs and delivers results you can see and feel. Our salon is designed to be a welcoming space where you can unwind, recharge, and enjoy a moment just for yourself. Whether you're preparing for a special occasion or simply treating yourself, our goal is to make sure you leave looking and feeling your absolute best.
+        </p>
+
+        <h3 class="h5 fw-bold mt-4 mb-2">Why Choose Us</h3>
+        <ul class="why-list">
+          <li>Experienced and certified professionals</li>
+          <li>Premium products and advanced techniques</li>
+          <li>Comfortable and relaxing environment</li>
+          <li>Commitment to hygiene and client care</li>
+        </ul>
+
+        <p class="mt-3 mb-0">
+          <strong>At Mock Hair and Beauty, your beauty and well-being are always our priority.</strong>
+        </p>
+      </section>
+
+<!-- 1.5) FAQs -->
+<section class="mb-4">
+  <h2 class="h4 fw-bold mb-3">Frequently Asked Questions</h2>
+
+  <div id="faqAccordion" class="accordion">
+
+    <!-- Item 1 -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faq-h-1">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-c-1"
+                aria-expanded="false" aria-controls="faq-c-1">
+          Do I need to book an appointment in advance?
+        </button>
+      </h2>
+      <div id="faq-c-1" class="accordion-collapse collapse" aria-labelledby="faq-h-1" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          We recommend booking in advance to secure your preferred time, but walk-ins are welcome when available.
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 2 -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faq-h-2">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-c-2"
+                aria-expanded="false" aria-controls="faq-c-2">
+          What is your cancellation policy?
+        </button>
+      </h2>
+      <div id="faq-c-2" class="accordion-collapse collapse" aria-labelledby="faq-h-2" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Please let us know at least 24 hours before your appointment to avoid a late cancellation fee.
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 3 -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faq-h-3">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-c-3"
+                aria-expanded="false" aria-controls="faq-c-3">
+          Do you use skin-friendly products?
+        </button>
+      </h2>
+      <div id="faq-c-3" class="accordion-collapse collapse" aria-labelledby="faq-h-3" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Yes—our products are carefully selected for quality and sensitivity. Tell us about any allergies.
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 4 -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faq-h-4">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-c-4"
+                aria-expanded="false" aria-controls="faq-c-4">
+          Can I choose a specific stylist or specialist?
+        </button>
+      </h2>
+      <div id="faq-c-4" class="accordion-collapse collapse" aria-labelledby="faq-h-4" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Absolutely! You can select your preferred specialist during online booking or let us assign one.
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 5 -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faq-h-5">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-c-5"
+                aria-expanded="false" aria-controls="faq-c-5">
+          What payment methods do you accept?
+        </button>
+      </h2>
+      <div id="faq-c-5" class="accordion-collapse collapse" aria-labelledby="faq-h-5" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          We accept cash, major cards, and contactless payments.
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 6 -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faq-h-6">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-c-6"
+                aria-expanded="false" aria-controls="faq-c-6">
+          Do you offer gift vouchers?
+        </button>
+      </h2>
+      <div id="faq-c-6" class="accordion-collapse collapse" aria-labelledby="faq-h-6" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Yes! Gift vouchers are available in-salon and online—perfect for special occasions.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+      <!-- 2) CTA Button -->
+      <section class="cta-wrap p-4 p-md-5 d-flex flex-column flex-sm-row align-items-center justify-content-between mb-4">
+        <div class="mb-3 mb-sm-0">
+          <h3 class="h5 fw-bold mb-1">Have a question or want to book?</h3>
+          <p class="mb-0 text-muted">We’re here to help — let’s talk about your perfect treatment.</p>
+        </div>
+        <a href="/contact" class="btn btn-brand btn-pill px-4 py-2">
+          <i class="bi bi-chat-dots-fill me-2"></i>Get in Touch
+        </a>
+      </section>
+
+      <!-- 3) Opening Hours -->
+      <section class="hours-card p-4 p-md-5">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-5">
+            <h3 class="h5 fw-bold mb-2">Opening Hours</h3>
+            <p class="text-muted mb-0">Plan your visit — we recommend booking in advance for your preferred time.</p>
+          </div>
+          <div class="col-lg-7">
+            <ul class="list-group">
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Monday</span><span class="hours-time">09:00 – 18:00</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Tuesday</span><span class="hours-time">09:00 – 18:00</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Wednesday</span><span class="hours-time">09:00 – 18:00</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Thursday</span><span class="hours-time">09:00 – 19:00</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Friday</span><span class="hours-time">09:00 – 19:00</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Saturday</span><span class="hours-time">09:00 – 17:00</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="hours-day">Sunday</span><span class="hours-time">Closed</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 4) Footer -->
+  <footer class="site-footer pt-5 pb-4">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-stars fs-4 text-brand"></i>
+            <span class="fw-bold fs-5">Mock Hair &amp; Beauty</span>
+          </div>
+          <p class="text-white-50 mb-0">
+            Expert hair, beauty, and wellness services using trusted products and advanced techniques.
+          </p>
+        </div>
+
+        <div class="col-lg-4">
+          <h6 class="fw-semibold mb-3">Contact Info</h6>
+          <ul class="list-unstyled text-white-50 mb-0">
+            <li><i class="bi bi-geo-alt-fill me-2 text-brand"></i>1 Random Street Leicester</li>
+            <li class="mt-2"><i class="bi bi-telephone-fill me-2 text-brand"></i>
+              <a class="link-light text-decoration-none" href="tel:+447897235525">+44 7897 235525</a>
+            </li>
+            <li class="mt-2"><i class="bi bi-envelope-fill me-2 text-brand"></i>
+              <a class="link-light text-decoration-none" href="mailto:info@mockbeautybooker.com">info@mockbeautybooker.com</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3">
+          <h6 class="fw-semibold mb-3">Quick Links</h6>
+          <ul class="list-unstyled mb-0">
+            <li><a class="link-light text-decoration-none" href="/">Home</a></li>
+            <li><a class="link-light text-decoration-none" href="/services">Services</a></li>
+            <li><a class="link-light text-decoration-none" href="/book">Book Online</a></li>
+            <li><a class="link-light text-decoration-none" href="/">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="footer-divider">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center small text-white-50">
+        <div>© 2025 Mock Hair &amp; Beauty. All rights reserved.</div>
+        <div class="d-flex gap-3">
+          <a class="link-light text-decoration-none" href="#">Privacy Policy</a>
+          <a class="link-light text-decoration-none" href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+{% endblock %}
+
+

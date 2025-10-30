@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Payment Status{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:840px;">
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-lg-5">
+      {% if error %}
+        <div class="alert alert-danger rounded-4">{{ error }}</div>
+        <a class="btn btn-outline-secondary btn-pill" href="{{ url_for('home') }}">
+          <i class="bi bi-arrow-left me-1"></i> Back to home
+        </a>
+      {% else %}
+        {% set payment_state = (booking.payment_status or 'paid')|lower %}
+        {% if payment_state == 'paid' %}
+          {% set badge_class = 'text-bg-success' %}
+          {% set headline = 'Payment received' %}
+          {% set lead = 'Your appointment is confirmed. A receipt has been emailed to ' ~ booking.email ~ '.' %}
+        {% elif payment_state == 'processing' %}
+          {% set badge_class = 'text-bg-warning text-dark' %}
+          {% set headline = 'Payment processing' %}
+          {% set lead = 'Thanks for completing payment. We’re waiting for the bank to finalise it and will email you once it clears.' %}
+        {% else %}
+          {% set badge_class = 'text-bg-secondary' %}
+          {% set headline = 'Payment pending' %}
+          {% set lead = 'We’re waiting for our payment partner to confirm this transaction. You’ll receive an email as soon as it completes.' %}
+        {% endif %}
+
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-2">{{ headline }}</h1>
+            <p class="mb-0 text-muted">{{ lead }}</p>
+          </div>
+          <span class="badge {{ badge_class }} px-3 py-2 text-uppercase">{{ payment_state|capitalize }}</span>
+        </div>
+
+        {% if payment_state != 'paid' %}
+        <div class="alert alert-info border-0 rounded-4 mb-4 small">
+          <i class="bi bi-info-circle me-2"></i>
+          You can close this page—everything is saved. We’ll email you as soon as the payment completes. For help, contact <a href="mailto:info@mockbeautybooker.com" class="link-underline">info@mockbeautybooker.com</a>.
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="rounded-4 border p-3 h-100 bg-body-tertiary">
+              <h2 class="h6 fw-bold mb-3 text-uppercase text-muted">Appointment</h2>
+              <ul class="list-unstyled mb-0 small">
+                <li><strong>Date:</strong> {{ booking.date }}</li>
+                <li><strong>Time:</strong> {{ booking.time }}</li>
+                <li><strong>Staff:</strong> {{ booking.staff_name or "Any Available Staff" }}</li>
+                <li><strong>Reference:</strong> {{ booking.booking_ref }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="rounded-4 border p-3 h-100 bg-body-tertiary">
+              <h2 class="h6 fw-bold mb-3 text-uppercase text-muted">Payment</h2>
+              <ul class="list-unstyled mb-0 small">
+                <li><strong>Total:</strong> &pound;{{ '%.2f'|format(booking.total_price) }}</li>
+                <li><strong>Status:</strong> {{ payment_state|capitalize }}</li>
+                {% if booking.payment_summary %}
+                  <li><strong>Method:</strong>
+                    {% if booking.payment_summary.card_brand %}
+                      {{ booking.payment_summary.card_brand|capitalize }} &ndash; **** {{ booking.payment_summary.card_last4 }}
+                    {% else %}
+                      Card payment
+                    {% endif %}
+                  </li>
+                  <li><strong>Stripe reference:</strong> {{ booking.payment_summary.intent_id }}</li>
+                  {% if booking.payment_summary.receipt_url %}
+                    <li>
+                      <a href="{{ booking.payment_summary.receipt_url }}" target="_blank" rel="noopener">
+                        Download Stripe receipt
+                      </a>
+                    </li>
+                  {% endif %}
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h2 class="h6 fw-bold text-uppercase text-muted">Services</h2>
+          <ul class="list-unstyled small mb-0 services-summary">
+            {% for svc in booking.services %}
+              <li class="d-flex justify-content-between align-items-center py-2 border-bottom border-light-subtle">
+                <span>{{ svc.name }} &middot; {{ svc.duration }} mins</span>
+                <span class="fw-semibold">&pound;{{ '%.2f'|format(svc.price) }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="mt-4 p-3 bg-body-tertiary rounded-4 small text-muted">
+          <i class="bi bi-info-circle me-2"></i>
+          Need to make a change? Manage or cancel your booking with at least 24 hours’ notice. Refunds appear within 5–10 business days depending on your bank.
+        </div>
+
+        <div class="mt-4 d-flex flex-wrap gap-3">
+          <a class="btn btn-brand btn-pill" href="{{ url_for('home') }}">Back to home</a>
+          {% if booking.cancel_link %}
+            <a class="btn btn-outline-secondary btn-pill" href="{{ booking.cancel_link }}">Manage or cancel booking</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Contact Us · Mock Hair & Beauty{% endblock %}
+
+{% block head %}
+<style>
+  /* Page shell */
+  .contact-hero {
+    background: linear-gradient(120deg, var(--brand), var(--brand-2));
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 28px 24px;
+  }
+
+  /* Info + map cards */
+  .contact-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.06);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .contact-card .card-body { padding: 24px; }
+
+  .contact-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+  .contact-list li + li { margin-top: 12px; }
+  .contact-list .icon {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: #ffe3ef; color: var(--brand);
+    margin-right: 12px;
+    flex: 0 0 auto;
+  }
+
+  /* Responsive map wrapper (16:9) */
+  .map-wrap {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-top: 56.25%;
+    border-radius: calc(var(--radius) - 2px);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .map-wrap iframe {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+  }
+
+  /* Form */
+  .form-label { font-weight: 600; }
+  .required::after {
+    content: " *";
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .was-validated .form-control:invalid,
+  .was-validated .form-select:invalid {
+    border-color: #dc3545;
+  }
+  .help-text { color: var(--muted); font-size: .925rem; }
+
+  /* Footer spacer on small screens */
+  @media (max-width: 991.98px) {
+    .contact-hero { padding: 24px 18px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Top header -->
+<section class="contact-hero mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div>
+      <h1 class="h3 mb-1">Contact Us</h1>
+      <div class="text-white-50">We’d love to hear from you—reach out with questions or to book an appointment.</div>
+    </div>
+    <a href="{{ url_for('book') }}" class="btn btn-light btn-pill">Book Online</a>
+  </div>
+</section>
+
+<div class="row g-4">
+  <!-- Contact info -->
+  <div class="col-lg-5">
+    <div class="contact-card h-100">
+      <div class="card-body">
+        <h2 class="h5 fw-bold mb-3">Get in Touch</h2>
+        <ul class="contact-list">
+          <li class="d-flex align-items-start">
+            <span class="icon"><i class="bi bi-geo-alt-fill"></i></span>
+            <div>
+              <div class="fw-semibold">Address</div>
+              <a
+                class="text-decoration-none"
+                href=""
+                target="_blank" rel="noopener"
+              >Leicester</a>
+            </div>
+          </li>
+          <li class="d-flex align-items-start">
+            <span class="icon"><i class="bi bi-telephone-fill"></i></span>
+            <div>
+              <div class="fw-semibold">Telephone</div>
+              <a class="text-decoration-none" href="tel:+447531421951">+44 7897 235525</a>
+            </div>
+          </li>
+          <li class="d-flex align-items-start">
+            <span class="icon"><i class="bi bi-envelope-fill"></i></span>
+            <div>
+              <div class="fw-semibold">Email</div>
+              <a class="text-decoration-none" href="mailto:info@mockbeautybooker.com">info@mockbeautybooker.com</a>
+            </div>
+          </li>
+        </ul>
+
+        <hr class="my-4">
+
+        <h3 class="h6 fw-bold mb-2">Opening Hours</h3>
+        <div class="small">
+          <div class="d-flex justify-content-between"><span>Mon – Fri</span><span>09:00 – 18:00</span></div>
+          <div class="d-flex justify-content-between"><span>Saturday</span><span>10:00 – 17:00</span></div>
+          <div class="d-flex justify-content-between"><span>Sunday</span><span>Closed</span></div>
+        </div>
+
+        <div class="mt-4">
+          <a href="{{ url_for('book') }}" class="btn btn-brand btn-pill">Book an Appointment</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map + form -->
+  <div class="col-lg-7">
+    <div class="contact-card mb-4">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-3">Find Us on the Map</h2>
+        <div class="map-wrap" aria-label="Leicester">
+          <iframe
+            title="Leicester"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="">
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-card">
+      <div class="card-body">
+        <h2 class="h5 fw-bold mb-3">Send Us a Message</h2>
+
+        <!-- Contact form -->
+        <form id="contactForm" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="name" class="form-label required">Name</label>
+              <input type="text" class="form-control" id="name" name="name" required
+                     placeholder="Your full name" autocomplete="name" />
+              <div class="invalid-feedback">Please enter your name.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="phone" class="form-label required">Contact Number</label>
+              <input type="tel" class="form-control" id="phone" name="phone" required
+                     placeholder="+44 7xxx xxxxxx"
+                     pattern="^(\+?\d[\d\s\-]{7,})$"
+                     inputmode="tel" autocomplete="tel" />
+              <div class="invalid-feedback">Please enter a valid phone number.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="service" class="form-label">Select Service</label>
+              <select id="service" name="service" class="form-select" aria-label="Select a service">
+                <option value="">Choose a service…</option>
+                <option>Hair — Cut & Style</option>
+                <option>Facials — Skincare</option>
+                <option>Waxing — Hair Removal</option>
+                <option>Threading — Brows & Face</option>
+                <option>Massage — Relaxation</option>
+                <option>Treatments — Nails / Blow Dry</option>
+                <option>Consultation</option>
+                <option>Support / Other</option>
+              </select>
+              <div class="help-text">Optional—helps us route your message.</div>
+            </div>
+
+            <div class="col-12">
+              <label for="message" class="form-label required">Message</label>
+              <textarea id="message" name="message" class="form-control" rows="5" required
+                        placeholder="How can we help?"></textarea>
+              <div class="invalid-feedback">Please enter a message.</div>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+              <button type="submit" class="btn btn-brand btn-pill">Send</button>
+              <button type="reset" class="btn btn-light btn-pill">Clear</button>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Simple client-side validation using the Constraint Validation API
+  (function () {
+    const form = document.getElementById('contactForm');
+    form.addEventListener('submit', function (e) {
+      // Add Bootstrap-like validation styling
+      form.classList.add('was-validated');
+
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      // If you’re not handling backend submission yet, prevent default and show a friendly notice.
+      e.preventDefault();
+      alert("Thanks! Your message has been sent. We'll get back to you shortly.");
+      form.reset();
+      form.classList.remove('was-validated');
+    }, false);
+  })();
+</script>
+{% endblock %}
+
+

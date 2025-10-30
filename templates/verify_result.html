@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ "Booking Confirmed" if ok else "Verification Problem" }} · {{ booking.business_name or "Beauty Booker" }}{% endblock %}
+
+{% block head %}
+<style>
+  .vr-card{border:1px solid rgba(0,0,0,.06);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .vr-hero{border-radius:18px 18px 0 0;padding:22px}
+  .vr-hero.ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+  .vr-hero.err{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+  .vr-icon{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:34px;background:rgba(255,255,255,.18)}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #e5e7eb}
+  .kv:last-child{border-bottom:0}
+  .muted{color:#6b7280}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:820px">
+  <div class="vr-card bg-white">
+    <!-- Header -->
+    <div class="vr-hero {{ 'ok' if ok else 'err' }}">
+      <div class="d-flex align-items-center gap-3">
+        <div class="vr-icon">
+          {{ "✔" if ok else "✖" }}
+        </div>
+        <div>
+          <h1 class="h4 mb-1">
+            {{ "Your booking is confirmed" if ok else "We couldn’t verify this booking" }}
+          </h1>
+          <div class="opacity-75">
+            {{ booking.business_name or "Beauty Booker" }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="p-4">
+      {% if ok %}
+        <p class="mb-3">Thanks, {{ booking.name or "there" }}! We’ve verified your email and locked in your slot.</p>
+
+        {% if booking when start_dt is defined or booking.booking_ref %}
+        <div class="mb-3 p-3 rounded-3" style="background:#f9fafb;border:1px solid #eef2f7">
+          {% if start_dt %}<div class="kv"><span class="muted">When</span><strong>{{ start_dt }}</strong></div>{% endif %}
+          {% if booking.staff_name %}<div class="kv"><span class="muted">Staff</span><strong>{{ booking.staff_name }}</strong></div>{% endif %}
+          {% if booking.booking_ref %}<div class="kv"><span class="muted">Reference</span><strong>{{ booking.booking_ref }}</strong></div>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-brand btn-pill" href="{{ url_for('home') }}">Back to Home</a>
+          <a class="btn btn-light btn-pill" href="{{ url_for('services') }}">Browse Services</a>
+        </div>
+
+      {% else %}
+        <p class="mb-3">
+          {{ message or "This verification link is invalid or has expired. Please start a new booking or contact the salon." }}
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-brand btn-pill" href="{{ url_for('book') }}">Make a New Booking</a>
+          <a class="btn btn-light btn-pill" href="{{ url_for('contact') }}">Contact Us</a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

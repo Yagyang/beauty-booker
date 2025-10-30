@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.id }} · Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold mb-0">Booking #{{ booking.id }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-brand btn-pill" href="{{ url_for('admin_bookings_edit', bid=booking.id) }}?key={{ key }}">Edit</a>
+    <form method="post" action="{{ url_for('admin_bookings_delete', bid=booking.id) }}?key={{ key }}"
+          onsubmit="return confirm('Delete booking #{{ booking.id }}?');">
+      <input type="hidden" name="key" value="{{ key }}">
+      <button class="btn btn-danger btn-pill" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="card rounded-4 border-0 shadow-sm">
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="fw-semibold">Client</div>
+        <div>{{ booking.name }}</div>
+        <div class="small text-muted">{{ booking.phone }} · {{ booking.email }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="fw-semibold">When</div>
+        <div>{{ booking.date }} {{ booking.time }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="fw-semibold">Staff</div>
+        <div>{{ booking.staff_name }}</div>
+        <div class="small text-muted">{{ booking.staff_id }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="fw-semibold">Status</div>
+        <div class="mb-1">
+          <span class="badge text-bg-light text-uppercase">{{ booking.status or 'unknown' }}</span>
+        </div>
+        <div class="small text-muted">Payment: {{ booking.payment_status or 'unknown' }}</div>
+        {% if booking.payment_received_at %}
+          <div class="small text-muted">Paid at: {{ booking.payment_received_at }}</div>
+        {% endif %}
+        {% if booking.stripe_payment_intent_status %}
+          <div class="small text-muted">
+            Intent: {{ booking.stripe_payment_intent_status }}{% if booking.stripe_payment_intent_id %} ({{ booking.stripe_payment_intent_id }}){% endif %}
+          </div>
+        {% elif booking.stripe_payment_intent_id %}
+          <div class="small text-muted">Intent: {{ booking.stripe_payment_intent_id }}</div>
+        {% endif %}
+      </div>
+      <div class="col-12">
+        <div class="fw-semibold mb-1">Services</div>
+        <ul class="mb-2">
+          {% for s in booking.services %}
+            <li>{{ s.name }} - &pound;{{ '%.2f'|format(s.price) }} ({{ s.duration }}m)</li>
+          {% endfor %}
+        </ul>
+        <div class="fw-semibold">Total: &pound;{{ '%.2f'|format(booking.total_price) }} <span class="small text-muted">({{ booking.total_minutes }} mins)</span></div>
+      </div>
+      <div class="col-12">
+        <div class="fw-semibold">Notes</div>
+        <div class="text-muted">{{ booking.notes or '-' }}</div>
+      </div>
+      <div class="col-12">
+        <div class="small text-muted">Booking ref: {{ booking.booking_ref or '-' }}</div>
+        <div class="small text-muted">Created at: {{ booking.created_at }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

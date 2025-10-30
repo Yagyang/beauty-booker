@@ -1,0 +1,15 @@
+{% macro service_card(title, subtitle, price) -%}
+<div class="card shadow-sm soft-round h-100">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h5 class="card-title mb-1">{{ title }}</h5>
+        <p class="text-secondary small mb-2">{{ subtitle }}</p>
+      </div>
+      <span class="badge bg-brand-subtle text-brand fw-semibold">{{ price }}</span>
+    </div>
+    <button class="btn btn-brand w-100 mt-2">Select</button>
+  </div>
+</div>
+{%- endmacro %}
+

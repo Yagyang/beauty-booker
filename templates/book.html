@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='booking.css') }}">
+{% endblock %}
+
+{% block body_class %}booking-page{% endblock %}
+{% block title %}Book Your Appointment &ndash; Mock Hair &amp; Beauty{% endblock %}
+
+{% block content %}
+
+{% if not embed %}
+<a href="{{ url_for('home') }}" class="text-decoration-none d-inline-flex align-items-center mb-3">
+  <i class="bi bi-arrow-left me-2"></i>
+  <span>Back to Home</span>
+</a>
+
+<div class="rounded-4 p-4 mb-4 text-white cta-gradient">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h3 class="mb-1">Book Your Appointment</h3>
+      <div class="text-white-50">We only need a few details before confirming your visit.</div>
+    </div>
+    <div class="text-white-50 small">
+      Secure payments &middot; Instant email confirmation
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="mb-3">
+  <div class="d-flex align-items-center justify-content-between">
+    <div class="fw-semibold">Quick Book</div>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('book') }}">Open full booking</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="card border-0 rounded-4 shadow-sm">
+  <div class="card-body">
+    <div class="booking-progress-header mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="text-muted small text-uppercase fw-semibold letter-spacing">Booking Progress</div>
+        <div class="small text-muted" id="stepStatus">Step 1 of 6</div>
+      </div>
+      <div class="booking-progress-track">
+        <div class="booking-progress-bar" id="bookingProgress"></div>
+      </div>
+      <ol class="booking-progress-steps mt-3">
+        <li class="progress-step">
+          <span class="step-dot">1</span>
+          <span class="step-label">Services</span>
+        </li>
+        <li class="progress-step">
+          <span class="step-dot">2</span>
+          <span class="step-label">Specialist</span>
+        </li>
+        <li class="progress-step">
+          <span class="step-dot">3</span>
+          <span class="step-label">Date</span>
+        </li>
+        <li class="progress-step">
+          <span class="step-dot">4</span>
+          <span class="step-label">Time</span>
+        </li>
+        <li class="progress-step">
+          <span class="step-dot">5</span>
+          <span class="step-label">Details</span>
+        </li>
+        <li class="progress-step">
+          <span class="step-dot">6</span>
+          <span class="step-label">Review</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="alert alert-danger d-none" role="alert" id="stepAlert" tabindex="-1"></div>
+
+    <!-- STEP 1: Services -->
+    <div class="step" data-step="1" aria-labelledby="step1-title">
+      <h4 id="step1-title" class="fw-bold">Choose your services</h4>
+      <p class="text-muted mb-2">Pick one or more services to build your visit. Prices and timings update automatically.</p>
+
+      {% for cat, items in services.items() %}
+      <div class="section-panel mt-3">
+        <div class="section-head d-flex align-items-center mb-2">
+          <span class="dot me-2 text-brand">&bull;</span>
+          <h6 class="mb-0">{{ cat }} Services</h6>
+          <span class="count ms-2 text-muted">({{ items|length }} available)</span>
+        </div>
+
+        <div class="row g-3">
+          {% for s in items %}
+          <div class="col-md-6 col-lg-4">
+            <div class="service-pick w-100">
+              <input
+                type="checkbox"
+                class="visually-hidden svc"
+                id="svc-{{ s.id }}"
+                value="{{ s.id }}"
+                data-name="{{ s.name }}"
+                data-price="{{ '%.2f'|format(s.price) }}"
+                data-duration="{{ s.duration }}"
+                {% if preselected and preselected==s.id %}checked{% endif %}
+              >
+              <label for="svc-{{ s.id }}" class="pick-card d-block" aria-label="Select {{ s.name }}">
+                <div class="d-flex flex-column gap-1">
+                  <div class="fw-semibold">{{ s.name }}</div>
+                  <div class="small text-muted">{{ s.desc }}</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                  <span class="small text-muted">
+                    <i class="bi bi-clock me-1"></i>{{ s.duration }} mins
+                  </span>
+                  <span class="price text-brand fw-bold">&pound;{{ '%.2f'|format(s.price) }}</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- STEP 2: Staff -->
+    <div class="step d-none" data-step="2" aria-labelledby="step2-title">
+      <h4 id="step2-title" class="fw-bold">Select your specialist</h4>
+      <p class="text-muted mb-2">Prefer to see someone specific? Choose a stylist or leave it on “Any available”.</p>
+      <div class="row g-3 mt-2">
+        {% for m in staff %}
+        <div class="col-md-6">
+          <div class="staff-pick w-100">
+            <input
+              type="radio"
+              name="staff"
+              class="visually-hidden"
+              id="staff-{{ m.id }}"
+              value="{{ m.id }}"
+              data-name="{{ m.name }}"
+            >
+            <label for="staff-{{ m.id }}" class="pick-card d-flex align-items-center gap-3">
+              <img src="{{ url_for('static', filename=m.avatar) }}" class="rounded-circle" width="52" height="52" loading="lazy" decoding="async" alt="{{ m.name }}">
+              <div>
+                <div class="fw-semibold">{{ m.name }}</div>
+                <div class="small text-muted">
+                  <i class="bi bi-star-fill text-warning me-1"></i>{{ '%.1f'|format(m.rating) }} &middot; {{ m.specialties }}
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- STEP 3: Date -->
+    <div class="step d-none" data-step="3" aria-labelledby="step3-title">
+      <h4 id="step3-title" class="fw-bold">Pick a date</h4>
+      <p class="text-muted mb-2">Choose a day that suits you. We’ll only show slots within our opening hours.</p>
+      <input type="date" class="form-control soft-round w-auto mt-3" id="bk-date" aria-label="Preferred date">
+    </div>
+
+    <!-- STEP 4: Time -->
+    <div class="step d-none" data-step="4" aria-labelledby="step4-title">
+      <h4 id="step4-title" class="fw-bold">Choose a time</h4>
+      <p class="text-muted mb-2">Available times update automatically based on your services and specialist.</p>
+      <div id="time-grid" class="d-grid mt-3" style="grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;"></div>
+    </div>
+
+    <!-- STEP 5: Contact -->
+    <div class="step d-none" data-step="5" aria-labelledby="step5-title">
+      <h4 id="step5-title" class="fw-bold">Your contact details</h4>
+      <p class="text-muted mb-2">We use these to send confirmations and reminders. Please double-check for typos.</p>
+      <div class="row g-3 mt-2">
+        <div class="col-md-6">
+          <input id="name" class="form-control" placeholder="Full name *" aria-label="Full name">
+        </div>
+        <div class="col-md-6">
+          <input id="phone" class="form-control" placeholder="Phone number *" aria-label="Phone number">
+        </div>
+        <div class="col-md-6">
+          <input id="email" class="form-control" placeholder="Email address *" aria-label="Email address">
+        </div>
+        <div class="col-12">
+          <textarea id="notes" class="form-control" rows="4" placeholder="Special requests (optional)" aria-label="Special requests"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: Review -->
+    <div class="step d-none" data-step="6" aria-labelledby="step6-title">
+      <h4 id="step6-title" class="fw-bold">Review &amp; confirm</h4>
+      <p class="text-muted mb-2">Double-check everything before we send your verification email and payment link.</p>
+      <div id="review" class="vstack gap-3 mt-3"></div>
+    </div>
+  </div>
+
+  <div class="card-footer bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <button class="btn btn-light d-inline-flex align-items-center" id="backBtn" disabled>
+      <i class="bi bi-arrow-left-short me-1"></i>
+      <span>Back</span>
+    </button>
+    <button class="btn btn-brand btn-pill d-inline-flex align-items-center" id="nextBtn" data-label-next="Next" data-label-confirm="Confirm Booking">
+      <span class="btn-label">Next</span>
+      <i class="bi bi-arrow-right-short ms-1"></i>
+    </button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='book.js') }}?v=7"></script>
+{% endblock %}
+
+
+

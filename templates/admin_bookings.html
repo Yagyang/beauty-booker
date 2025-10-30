@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Bookings · Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold mb-0">Bookings</h1>
+
+  <div class="d-flex align-items-center gap-2">
+    <!-- Optional: show login state -->
+    {% if is_admin %}
+      <span class="badge text-bg-light">Logged in</span>
+      <form method="post" action="{{ url_for('admin_logout') }}" class="m-0">
+        <button class="btn btn-sm btn-outline-secondary btn-pill" type="submit">Logout</button>
+      </form>
+    {% endif %}
+
+    <a class="btn btn-outline-brand btn-pill" href="{{ url_for('admin_bookings_new') }}">+ New Booking</a>
+    <a class="btn btn-light btn-pill" href="{{ url_for('admin_bookings_csv') }}">Export CSV</a>
+
+    <!-- Optional: Filters toggle -->
+    <button class="btn btn-light btn-pill" type="button" data-bs-toggle="collapse" data-bs-target="#filters">
+      Filters
+    </button>
+  </div>
+</div>
+
+<!-- Optional: collapsible filters (pure GET; wire up in the route if you like) -->
+<div id="filters" class="collapse mb-3">
+  <form method="get" class="card border-0 shadow-sm rounded-4">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label small mb-1">Search (name / phone / email)</label>
+          <input type="text" name="q" value="{{ request.args.get('q','') }}" class="form-control" placeholder="e.g. Sarah, 07..., @gmail.com">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-1">From</label>
+          <input type="date" name="date_from" value="{{ request.args.get('date_from','') }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-1">To</label>
+          <input type="date" name="date_to" value="{{ request.args.get('date_to','') }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Staff</label>
+          <input type="text" name="staff" value="{{ request.args.get('staff','') }}" class="form-control" placeholder="Name">
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-brand btn-pill" type="submit">Apply</button>
+        <a class="btn btn-light btn-pill" href="{{ url_for('admin_bookings_list') }}">Reset</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+    {% for cat, m in msgs %}
+      <div class="alert alert-{{ 'success' if cat=='success' else 'secondary' }} rounded-4">{{ m }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="card rounded-4 border-0 shadow-sm">
+  <div class="card-body">
+    {% if bookings %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Client</th>
+              <th>Date/Time</th>
+              <th>Staff</th>
+              <th>Services</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th style="width:160px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>
+                <div class="fw-semibold">{{ b.name }}</div>
+                <div class="small text-muted">{{ b.phone }} · {{ b.email }}</div>
+              </td>
+              <td>{{ b.date }} {{ b.time }}</td>
+              <td>{{ b.staff_name }}</td>
+              <td class="small">
+                {% for s in b.services %}
+                  <div>{{ s.name }} — &pound;{{ '%.2f'|format(s.price) }} ({{ s.duration }}m)</div>
+                {% endfor %}
+              </td>
+              <td>&pound;{{ '%.2f'|format(b.total_price) }}<br><small class="text-muted">{{ b.total_minutes }} mins</small></td>
+              <td>
+                <div class="badge text-bg-light text-uppercase">{{ (b.status or 'unknown') }}</div>
+                <div class="small text-muted">Payment: {{ b.payment_status or 'unknown' }}</div>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_bookings_view', bid=b.id) }}">View</a>
+                  <a class="btn btn-sm btn-outline-brand" href="{{ url_for('admin_bookings_edit', bid=b.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('admin_bookings_delete', bid=b.id) }}" onsubmit="return confirm('Delete booking #{{ b.id }}?');">
+                    <button class="btn btn-sm btn-danger" type="submit">Del</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-muted">No bookings yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

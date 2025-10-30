@@ -1,0 +1,22 @@
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+
+# Build / tooling artifacts
+tools/
+node_modules/
+static/css/app.css.map
+*.log
+*.sqlite*
+beauty.db
+sqlite-tools-*.zip

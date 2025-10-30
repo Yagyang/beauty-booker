@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}All Services &ndash; Mock Hair &amp; Beauty{% endblock %}
+{% block content %}
+
+<section class="section-gap">
+  <a href="{{ url_for('home') }}" class="text-decoration-none d-inline-flex align-items-center mb-3">
+    <i class="bi bi-arrow-left me-2"></i> Back to Home
+  </a>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Salon Services</h2>
+      <p class="text-muted mb-0">Browse treatments, compare durations, and secure your slot in seconds.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('services', view='category', sort=sort) }}"
+         class="btn btn-outline-brand btn-pill {{ 'active-toggle' if view == 'category' else '' }}">By Category</a>
+      <a href="{{ url_for('services', view='all', sort=sort) }}"
+         class="btn btn-outline-brand btn-pill {{ 'active-toggle' if view == 'all' else '' }}">Complete List</a>
+    </div>
+  </div>
+
+  <div class="services-toolbar">
+    <div class="services-search input-group">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="search"
+             id="servicesSearch"
+             class="form-control"
+             placeholder="Search services or categories"
+             autocomplete="off"
+             spellcheck="false">
+    </div>
+    <div class="services-filters">
+      <select id="servicesDurationFilter" class="form-select">
+        <option value="">All durations</option>
+        <option value="short">Up to 30 mins</option>
+        <option value="medium">30 &ndash; 60 mins</option>
+        <option value="long">60+ mins</option>
+      </select>
+      <select id="servicesPriceFilter" class="form-select">
+        <option value="">All prices</option>
+        <option value="low">Under &pound;25</option>
+        <option value="mid">&pound;25 &ndash; &pound;50</option>
+        <option value="high">Over &pound;50</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="section-gap">
+
+{% macro service_item(item, cat_label='') -%}
+  {% set description = item.desc | default('') %}
+  {% set description_lower = description | lower %}
+  {% set cat_lower = cat_label | default('', true) | lower %}
+  <div class="services-item"
+       data-name="{{ item.name | lower }}"
+       data-category="{{ cat_lower }}"
+       data-description="{{ description_lower }}"
+       data-duration="{{ item.duration }}"
+       data-price="{{ item.price }}">
+    <div class="services-item-info">
+      <div class="services-item-title">{{ item.name }}</div>
+      <div class="services-item-meta">
+        <span><i class="bi bi-clock me-1"></i>{{ item.duration }} mins</span>
+        {% if cat_label %}<span class="services-item-category">{{ cat_label }}</span>{% endif %}
+      </div>
+      {% if description %}
+      <div class="services-item-description text-muted small mt-1">{{ description }}</div>
+      {% endif %}
+    </div>
+    <div class="services-item-cta">
+      <span class="services-item-price">&pound;{{ '%.2f'|format(item.price) }}</span>
+      <a href="{{ url_for('book') }}?service={{ item.id }}" class="btn btn-brand btn-pill btn-sm">Book</a>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% if view == 'category' %}
+  <div class="services-accordion" id="servicesAccordion">
+    {% for cat, items in services.items() %}
+      {% set cat_id = 'services_cat_' ~ loop.index %}
+      <article class="services-category-card">
+        <header class="services-category-header" data-toggle-target="#{{ cat_id }}">
+          <div>
+            <div class="services-category-name">{{ cat }}</div>
+            <div class="services-category-count">{{ items|length }} services</div>
+          </div>
+          <div class="services-category-actions">
+            <a href="{{ url_for('services_category', slug=cat|lower) }}" class="services-category-link">
+              View category&nbsp;&raquo;
+            </a>
+            <button class="btn btn-icon services-toggle"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#{{ cat_id }}"
+                    aria-expanded="{{ 'true' if loop.first else 'false' }}"
+                    aria-controls="{{ cat_id }}">
+              <i class="bi {{ 'bi-chevron-up' if loop.first else 'bi-chevron-down' }}"></i>
+            </button>
+          </div>
+        </header>
+        <div id="{{ cat_id }}" class="collapse {% if loop.first %}show{% endif %}" data-bs-parent="#servicesAccordion">
+          <div class="services-category-body">
+            {% set sorted = items|sort(attribute=sort) if sort in ['name','price','duration'] else items %}
+            {% for item in sorted %}
+              {{ service_item(item, cat) }}
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="services-flat card border-0 shadow-sm rounded-4">
+    <div class="card-body p-0">
+      <div class="services-category-body">
+        {% for cat, items in services.items() %}
+          {% set sorted = items|sort(attribute=sort) if sort in ['name','price','duration'] else items %}
+          {% for item in sorted %}
+            {{ service_item(item, cat) }}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+</section>
+
+<div id="servicesEmptyState" class="services-empty-state text-center text-muted d-none">
+  No services match your filters. Try adjusting the search or filter selections.
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.services-toggle').forEach(function (btn) {
+      const targetSelector = btn.getAttribute('data-bs-target');
+      const target = document.querySelector(targetSelector);
+      const icon = btn.querySelector('i');
+      if (!target || !icon) return;
+
+      const updateIcon = () => {
+        icon.className = target.classList.contains('show') ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+      };
+      updateIcon();
+      target.addEventListener('shown.bs.collapse', updateIcon);
+      target.addEventListener('hidden.bs.collapse', updateIcon);
+    });
+
+    document.querySelectorAll('.services-category-header').forEach(function (header) {
+      const toggleTarget = header.getAttribute('data-toggle-target');
+      if (!toggleTarget) return;
+      const toggleBtn = header.querySelector('.services-toggle');
+      header.addEventListener('click', function (event) {
+        if (event.target.closest('a')) return;
+        if (toggleBtn) {
+          toggleBtn.click();
+        }
+      });
+    });
+
+    const searchInput = document.getElementById('servicesSearch');
+    const durationSelect = document.getElementById('servicesDurationFilter');
+    const priceSelect = document.getElementById('servicesPriceFilter');
+    const emptyState = document.getElementById('servicesEmptyState');
+    const allItems = Array.from(document.querySelectorAll('.services-item'));
+    const categoryCards = Array.from(document.querySelectorAll('.services-category-card'));
+
+    if (allItems.length) {
+      const applyFilters = () => {
+        const term = (searchInput?.value || '').trim().toLowerCase();
+        const durationFilter = durationSelect ? durationSelect.value : '';
+        const priceFilter = priceSelect ? priceSelect.value : '';
+
+        let visibleCount = 0;
+
+        allItems.forEach((item) => {
+          const name = item.dataset.name || '';
+          const category = item.dataset.category || '';
+          const description = item.dataset.description || '';
+          const duration = Number(item.dataset.duration || 0);
+          const price = Number(item.dataset.price || 0);
+
+          const matchesTerm =
+            !term ||
+            name.includes(term) ||
+            category.includes(term) ||
+            description.includes(term);
+
+          let matchesDuration = true;
+          if (durationFilter === 'short') {
+            matchesDuration = duration > 0 && duration <= 30;
+          } else if (durationFilter === 'medium') {
+            matchesDuration = duration > 30 && duration <= 60;
+          } else if (durationFilter === 'long') {
+            matchesDuration = duration > 60;
+          }
+
+          let matchesPrice = true;
+          if (priceFilter === 'low') {
+            matchesPrice = price > 0 && price < 25;
+          } else if (priceFilter === 'mid') {
+            matchesPrice = price >= 25 && price <= 50;
+          } else if (priceFilter === 'high') {
+            matchesPrice = price > 50;
+          }
+
+          const isVisible = matchesTerm && matchesDuration && matchesPrice;
+          item.classList.toggle('d-none', !isVisible);
+          if (isVisible) visibleCount += 1;
+        });
+
+        categoryCards.forEach((card) => {
+          const visibleInCard = card.querySelectorAll('.services-item:not(.d-none)').length;
+          card.classList.toggle('is-empty', visibleInCard === 0);
+        });
+
+        if (emptyState) {
+          emptyState.classList.toggle('d-none', visibleCount !== 0);
+        }
+      };
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (durationSelect) durationSelect.addEventListener('change', applyFilters);
+      if (priceSelect) priceSelect.addEventListener('change', applyFilters);
+
+      applyFilters();
+    }
+  });
+</script>
+{% endblock %}
